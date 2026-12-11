@@ -102,8 +102,7 @@ function TerritoryTable({ departments, selected, onSelect }) {
   );
 }
 
-function Comparison({ selected, national, departments }) {
-  const maximum = Math.ceil(Math.max(10, national.meanMonths, ...departments.map(({ meanMonths }) => meanMonths ?? 0)) / 10) * 10;
+function Comparison({ selected, national, maximum }) {
   const ticks = Array.from({ length: 5 }, (_, i) => i * maximum / 4);
   const delta = selected.meanMonths === null ? null : selected.meanMonths - national.meanMonths;
 
@@ -171,18 +170,34 @@ function Sources({ data }) {
 }
 
 function Dashboard({ data }) {
-  const initialCode = new URLSearchParams(location.search).get('departement');
-  const [code, setCode] = useState(initialCode ?? '13');
-  const { departments, national, snapshotDate, portal, year } = data;
-  const selected = departments.find((department) => department.code === code) ?? departments.find((department) => department.code === '13') ?? departments[0];
+  const [selection, setSelection] = useState(() => {
+    const params = new URLSearchParams(location.search);
+    return { year: Number(params.get('annee')), code: params.get('departement') };
+  });
+  const editions = [data, ...(data.archives ?? [])];
+  const edition = editions.find(({ year }) => year === selection.year) ?? data;
+  const { departments, national, snapshotDate, portal, year } = edition;
+  const selected = departments.find(({ code }) => code === selection.code)
+    ?? departments.find(({ code }) => code === '13')
+    ?? departments[0];
   const regions = Map.groupBy(departments, ({ region }) => region);
   const regionNames = Array.from(regions.keys()).sort(nameOrder.compare);
+  const delays = editions.flatMap(({ departments, national }) => [
+    national.meanMonths,
+    ...departments.map(({ meanMonths }) => meanMonths ?? 0),
+  ]);
+  const maximum = Math.ceil(Math.max(10, ...delays) / 10) * 10;
 
-  function selectDepartment(nextCode) {
-    setCode(nextCode);
+  function updateSelection(nextYear, nextCode) {
+    setSelection({ year: nextYear, code: nextCode });
     const url = new URL(location.href);
+    url.searchParams.set('annee', nextYear);
     url.searchParams.set('departement', nextCode);
     history.replaceState(null, '', url);
+  }
+
+  function selectDepartment(nextCode) {
+    updateSelection(year, nextCode);
   }
 
   return (
@@ -195,25 +210,36 @@ function Dashboard({ data }) {
         </div>
 
         <div className="toolbar">
-          <div className="territory-field">
-            <label htmlFor="department">Département</label>
-            <div className="select-shell">
-              <select id="department" value={selected.code} onChange={(event) => selectDepartment(event.target.value)}>
-                {regionNames.map((region) => (
-                  <optgroup key={region} label={region}>
-                    {regions.get(region).map(({ code: optionCode, name }) => (
-                      <option key={optionCode} value={optionCode}>{optionCode} · {name}</option>
-                    ))}
-                  </optgroup>
-                ))}
-              </select>
-              <Icon name="chevron" />
+          <div className="toolbar-controls">
+            <div className="territory-field">
+              <label htmlFor="department">Département</label>
+              <div className="select-shell">
+                <select id="department" value={selected.code} onChange={(event) => selectDepartment(event.target.value)}>
+                  {regionNames.map((region) => (
+                    <optgroup key={region} label={region}>
+                      {regions.get(region).map(({ code: optionCode, name }) => (
+                        <option key={optionCode} value={optionCode}>{optionCode} · {name}</option>
+                      ))}
+                    </optgroup>
+                  ))}
+                </select>
+                <Icon name="chevron" />
+              </div>
+            </div>
+            <div className="territory-field year-field">
+              <label htmlFor="year">Année</label>
+              <div className="select-shell">
+                <select id="year" value={year} onChange={(event) => updateSelection(Number(event.target.value), selected.code)}>
+                  {editions.map(({ year: optionYear }) => <option key={optionYear} value={optionYear}>{optionYear}</option>)}
+                </select>
+                <Icon name="chevron" />
+              </div>
             </div>
           </div>
           <p>Demandes au <time dateTime={snapshotDate}>{longDate.format(new Date(snapshotDate))}</time></p>
         </div>
 
-        <section aria-label={`Indicateurs pour ${selected.name}`} aria-live="polite">
+        <section aria-label={`Indicateurs ${year} pour ${selected.name}`} aria-live="polite">
           <dl className="metrics">
             <Metric label="Délai moyen d’attribution" value={selected.meanMonths === null ? null : months.format(selected.meanMonths)} unit="mois" icon="clock" accent />
             <Metric label="Demandes en attente" value={selected.pending === null ? null : count.format(selected.pending)} icon="list" />
@@ -224,7 +250,7 @@ function Dashboard({ data }) {
         <div className="analysis-grid">
           <DepartmentMap departments={departments} selected={selected} onSelect={selectDepartment} />
           <div className="analysis-details">
-            <Comparison selected={selected} national={national} departments={departments} />
+            <Comparison selected={selected} national={national} maximum={maximum} />
             <TerritoryTable departments={regions.get(selected.region)} selected={selected} onSelect={selectDepartment} />
           </div>
         </div>

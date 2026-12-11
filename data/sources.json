@@ -1,14 +1,10 @@
 {
-  "year": 2025,
-  "snapshotDate": "2025-12-31",
   "catalog": {
     "url": "https://www.data.gouv.fr/datasets/demande-de-logement-social",
     "updatedAt": "2024-05-25"
   },
   "portal": {
     "url": "https://www.data.logement.gouv.fr/statistiques/index.action",
-    "extractedAt": "2026-03-27",
-    "publishedAt": "2026-04-09",
     "stockReport": "Tab02-01_E",
     "delayReport": "Tab04-01_C"
   },
@@ -17,9 +13,27 @@
     "boundariesUrl": "https://www.data.gouv.fr/datasets/departements-administratifs-au-1er-janvier-2025",
     "year": 2025
   },
-  "national": {
-    "scope": "France",
-    "meanMonths": 19,
-    "attributed": 394138
-  }
+  "editions": [
+    {
+      "year": 2025,
+      "snapshotDate": "2025-12-31",
+      "portal": {
+        "extractedAt": "2026-03-27",
+        "publishedAt": "2026-04-09",
+        "stockEditionDate": "2026-03-31",
+        "delayEditionDate": "2026-03-31"
+      },
+      "national": { "scope": "France", "meanMonths": 19, "attributed": 394138 }
+    },
+    {
+      "year": 2024,
+      "snapshotDate": "2024-12-31",
+      "portal": {
+        "extractedAt": "2025-02-07",
+        "stockEditionDate": "2025-02-10",
+        "delayEditionDate": "2025-02-12"
+      },
+      "national": { "scope": "France", "meanMonths": 18, "attributed": 383285 }
+    }
+  ]
 }

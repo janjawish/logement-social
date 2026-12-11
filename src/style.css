@@ -88,6 +88,7 @@ h1 {
 .toolbar {
   min-height: 70px;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 14px 28px;
@@ -97,6 +98,8 @@ h1 {
   margin-bottom: 16px;
 }
 
+.toolbar-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 25px; min-width: 0; }
+.year-field select { width: 92px; }
 .territory-field { display: flex; align-items: center; min-width: 0; gap: 17px; }
 .territory-field label { color: var(--soft); font-size: 0.8rem; font-weight: 590; }
 .select-shell { position: relative; min-width: 0; }
@@ -353,8 +356,9 @@ tbody button:focus-visible { outline-offset: -3px; }
   .page-heading { align-items: flex-start; flex-direction: column; margin-bottom: 18px; }
   h1 { font-size: 1.92rem; }
   .toolbar { flex-direction: column; align-items: stretch; padding: 11px 12px; }
+  .toolbar-controls { display: grid; grid-template-columns: minmax(0, 1fr) 83px; gap: 10px; }
   .territory-field { flex-direction: column; align-items: stretch; gap: 5px; }
-  select { width: 100%; }
+  select, .year-field select { width: 100%; }
   .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .metric { min-height: 87px; padding: 11px 12px 13px; }
   .metric-accent { grid-column: 1 / -1; }

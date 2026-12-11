@@ -1,0 +1,102 @@
+code;rapport_regional_sne;demandes_en_attente;attributions;delai_moyen_mois
+01;Rhône-Alpes;21469;4534;9
+02;Picardie;12363;3684;7
+03;Auvergne;7041;2098;6
+04;Provence-Alpes-Côte d'Azur;4382;740;11
+05;Provence-Alpes-Côte d'Azur;3574;665;10
+06;Provence-Alpes-Côte d'Azur;56292;3456;29
+07;Rhône-Alpes;7012;1560;8
+08;Champagne-Ardenne;5410;2514;5
+09;Midi-Pyrénées;2337;289;10
+10;Champagne-Ardenne;9291;3345;5
+11;Languedoc-Roussillon;11702;1369;14
+12;Midi-Pyrénées;3358;899;6
+13;Provence-Alpes-Côte d'Azur;110785;8734;25
+14;Basse-Normandie;29941;4778;17
+15;Auvergne;2273;746;5
+16;Poitou-Charentes;7130;1492;10
+17;Poitou-Charentes;22144;2258;22
+18;Centre;6173;1797;7
+19;Limousin;4052;978;7
+21;Bourgogne;15162;3937;10
+22;Bretagne;14310;2121;16
+23;Limousin;1332;536;5
+24;Aquitaine;8168;1440;10
+25;Franche-Comté;12112;3418;7
+26;Rhône-Alpes;16601;2604;12
+27;Haute-Normandie;17436;3481;10
+28;Centre;12738;2431;11
+29;Bretagne;22429;4031;15
+2A;Corse;4022;310;19
+2B;Corse;4038;566;16
+30;Languedoc-Roussillon;24036;3256;13
+31;Midi-Pyrénées;60220;10634;14
+32;Midi-Pyrénées;3056;658;9
+33;Aquitaine;71292;8742;19
+34;Languedoc-Roussillon;61022;6173;20
+35;Bretagne;42475;6754;21
+36;Centre;4182;1954;4
+37;Centre;20421;4582;12
+38;Rhône-Alpes;39005;8171;13
+39;Franche-Comté;4180;1193;7
+40;Aquitaine;12650;1538;15
+41;Centre;6986;2066;9
+42;Rhône-Alpes;19128;5597;7
+43;Auvergne;3220;829;5
+44;Pays de la Loire;58894;7494;26
+45;Centre;21804;4151;11
+46;Midi-Pyrénées;2414;539;7
+47;Aquitaine;5400;844;10
+48;Languedoc-Roussillon;1226;361;6
+49;Pays de la Loire;29675;6039;16
+50;Basse-Normandie;14211;3269;11
+51;Champagne-Ardenne;19559;6137;8
+52;Champagne-Ardenne;2640;1601;4
+53;Pays de la Loire;6981;1638;11
+54;Lorraine;16468;4322;10
+55;Lorraine;2398;909;6
+56;Bretagne;21199;2609;19
+57;Lorraine;24747;4815;11
+58;Bourgogne;3360;1085;4
+59;Nord-Pas-de-Calais;121292;19717;17
+60;Picardie;30086;5342;14
+61;Basse-Normandie;7482;2232;7
+62;Nord-Pas-de-Calais;54098;12550;13
+63;Auvergne;17132;3913;9
+64;Aquitaine;24771;2745;19
+65;Midi-Pyrénées;4770;1015;7
+66;Languedoc-Roussillon;18863;2306;14
+67;Alsace;38457;4769;21
+68;Alsace;18546;4292;8
+69;Rhône-Alpes;100299;11351;23
+70;Franche-Comté;3451;1201;6
+71;Bourgogne;9970;3993;5
+72;Pays de la Loire;14333;3665;11
+73;Rhône-Alpes;15248;2951;12
+74;Rhône-Alpes;36682;4813;19
+75;Ile-de-France;195933;9079;46
+76;Haute-Normandie;51963;11230;11
+77;Ile-de-France;73311;7064;32
+78;Ile-de-France;75098;7614;31
+79;Poitou-Charentes;7526;1238;15
+80;Picardie;18957;3060;12
+81;Midi-Pyrénées;6702;1878;9
+82;Midi-Pyrénées;5679;1023;11
+83;Provence-Alpes-Côte d'Azur;45508;4675;24
+84;Provence-Alpes-Côte d'Azur;21135;2849;12
+85;Pays de la Loire;17854;2541;17
+86;Poitou-Charentes;10263;2256;11
+87;Limousin;8624;2653;8
+88;Lorraine;5439;2294;5
+89;Bourgogne;7086;2177;8
+90;Franche-Comté;3416;1486;5
+91;Ile-de-France;70637;7787;32
+92;Ile-de-France;128728;9271;41
+93;Ile-de-France;142693;9758;44
+94;Ile-de-France;114016;8445;43
+95;Ile-de-France;86992;5821;40
+971;Guadeloupe;15838;2830;12
+972;Martinique;14955;1842;19
+973;Guyane;14654;2178;18
+974;Réunion;49065;6395;18
+976;Mayotte;3269;215;16
