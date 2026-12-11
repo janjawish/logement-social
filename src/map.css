@@ -9,11 +9,15 @@
   --map-change-flat: #4a5965;
   --map-change-up-1: #a87450;
   --map-change-up-2: #e8ad73;
+  --map-change-up-3: #ffdbab;
   --map-missing: #827588;
   --map-boundary: #142328;
 }
 
 .department-map { min-width: 0; }
+.map-comparison-heading { flex-wrap: wrap; row-gap: 7px; }
+.map-reference { margin-top: 2px; color: var(--muted); font-size: 0.73rem; }
+.map-indicator select { width: 247px; min-height: 36px; font-size: 0.79rem; }
 
 .map-readout {
   display: grid;
@@ -128,6 +132,8 @@
 
 @media (max-width: 610px) {
   .department-map .axis-unit { white-space: normal; text-align: right; }
+  .map-indicator, .map-indicator select { width: 100%; }
+  .map-indicator select { min-height: 42px; }
   .map-readout { margin-inline: 12px; }
   .map-diagram { display: block; position: relative; padding: 0 11px 70px; }
   .map-main { margin-inline: auto; }

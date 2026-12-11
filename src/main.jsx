@@ -195,6 +195,7 @@ function Dashboard({ data }) {
       year: Number(params.get('annee')),
       code: params.get('departement'),
       comparing: params.get('mode') === 'comparaison',
+      mapIndicator: params.get('carte') === 'demandes' ? 'demandes' : 'delai',
     };
   });
   const editions = [data, ...(data.archives ?? [])];
@@ -237,13 +238,15 @@ function Dashboard({ data }) {
   ]);
   const maximum = Math.ceil(Math.max(10, ...delays) / 10) * 10;
 
-  function updateSelection(nextYear, nextCode, nextComparing = comparing) {
-    setSelection({ year: nextYear, code: nextCode, comparing: nextComparing });
+  function updateSelection(nextYear, nextCode, nextComparing = comparing, mapIndicator = selection.mapIndicator) {
+    setSelection({ year: nextYear, code: nextCode, comparing: nextComparing, mapIndicator });
     const url = new URL(location.href);
     url.searchParams.set('annee', nextYear);
     url.searchParams.set('departement', nextCode);
     if (nextComparing) url.searchParams.set('mode', 'comparaison');
     else url.searchParams.delete('mode');
+    if (nextComparing && mapIndicator === 'demandes') url.searchParams.set('carte', 'demandes');
+    else url.searchParams.delete('carte');
     history.replaceState(null, '', url);
   }
 
@@ -332,7 +335,14 @@ function Dashboard({ data }) {
         </section>
 
         <div className="analysis-grid">
-          <DepartmentMap departments={departments} selected={selected} onSelect={selectDepartment} comparing={comparing} />
+          <DepartmentMap
+            departments={departments}
+            selected={selected}
+            onSelect={selectDepartment}
+            comparing={comparing}
+            indicator={selection.mapIndicator}
+            onIndicatorChange={(indicator) => updateSelection(year, selected.code, comparing, indicator)}
+          />
           <div className="analysis-details">
             <Comparison selected={selected} national={national} maximum={maximum} comparing={comparing} />
             <TerritoryTable departments={regions.get(selected.region)} selected={selected} onSelect={selectDepartment} comparing={comparing} />
