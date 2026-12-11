@@ -180,7 +180,13 @@ select:hover { border-color: var(--muted); }
 }
 .metric dd.unavailable, .unavailable { color: var(--muted); }
 
-.analysis-grid { display: grid; grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr); gap: 16px; }
+.analysis-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.analysis-details { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 .panel { min-width: 0; border: 1px solid var(--border); background: var(--panel); }
 
 .panel-heading {
@@ -337,7 +343,6 @@ tbody button:focus-visible { outline-offset: -3px; }
 
 @media (max-width: 870px) {
   .analysis-grid { grid-template-columns: 1fr; }
-  .comparison { order: -1; }
   .chart { padding-bottom: 17px; }
 }
 

@@ -14,6 +14,7 @@
   },
   "geography": {
     "url": "https://www.data.gouv.fr/datasets/decoupage-administratif-1",
+    "boundariesUrl": "https://www.data.gouv.fr/datasets/departements-administratifs-au-1er-janvier-2025",
     "year": 2025
   },
   "national": {

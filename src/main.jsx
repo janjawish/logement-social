@@ -1,6 +1,7 @@
 import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import '@fontsource-variable/inter';
+import DepartmentMap from './DepartmentMap.jsx';
 import './style.css';
 
 const count = new Intl.NumberFormat('fr-FR');
@@ -162,6 +163,7 @@ function Sources({ data }) {
         <span>Sources</span>
         <a href={data.portal.url}>Portail officiel du SNE <Icon name="arrow" /></a>
         <a href={data.catalog.url}>data.gouv.fr <Icon name="arrow" /></a>
+        <a href={data.geography.boundariesUrl}>Contours Sandre et IGN <Icon name="arrow" /></a>
       </div>
       <span className="credit">Jan Jawish</span>
     </footer>
@@ -220,8 +222,11 @@ function Dashboard({ data }) {
         </section>
 
         <div className="analysis-grid">
-          <TerritoryTable departments={regions.get(selected.region)} selected={selected} onSelect={selectDepartment} />
-          <Comparison selected={selected} national={national} departments={departments} />
+          <DepartmentMap departments={departments} selected={selected} onSelect={selectDepartment} />
+          <div className="analysis-details">
+            <Comparison selected={selected} national={national} departments={departments} />
+            <TerritoryTable departments={regions.get(selected.region)} selected={selected} onSelect={selectDepartment} />
+          </div>
         </div>
         <div className="reading-note">
           <p>Moyennes publiques observées, sans valeur de prédiction individuelle.</p>

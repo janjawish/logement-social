@@ -4,7 +4,9 @@
   "private": true,
   "license": "SEE LICENSE IN LICENSE",
   "type": "module",
-  "engines": { "node": "24.x" },
+  "engines": {
+    "node": "24.x"
+  },
   "scripts": {
     "data:build": "node scripts/build-data.mjs",
     "predev": "npm run data:build",
@@ -20,6 +22,7 @@
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^6.3.1",
+    "d3-geo": "^3.1.2",
     "vite": "^8.4.2"
   }
 }
