@@ -2,6 +2,7 @@ import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import '@fontsource-variable/inter';
 import DepartmentMap from './DepartmentMap.jsx';
+import { exportComparison } from './exportComparison.js';
 import './style.css';
 
 const count = new Intl.NumberFormat('fr-FR');
@@ -26,6 +27,7 @@ function Icon({ name }) {
     list: 'M7 5h10M7 10h10M7 15h10M3 5h1M3 10h1M3 15h1',
     flag: 'M4 17V3m0 1c4-3 7 3 12 0v8c-5 3-8-3-12 0',
     compare: 'M3 5h10M3 10h14M3 15h7',
+    download: 'M10 3v10m-3-3 3 3 3-3M4 13v4h12v-4',
     chevron: 'm6 8 4 4 4-4',
     arrow: 'M6 14 14 6M7 6h7v7',
   };
@@ -209,11 +211,13 @@ function Dashboard({ data }) {
       const previous = baselineByCode.get(department.code);
       const previousPending = previous?.pending ?? null;
       const previousDelay = previous?.meanMonths ?? null;
+      const pendingChange = difference(department.pending, previousPending);
       return {
         ...department,
         previousPending,
         previousDelay,
-        pendingChange: difference(department.pending, previousPending),
+        pendingChange,
+        pendingRate: pendingChange !== null && previousPending > 0 ? pendingChange / previousPending : null,
         delayChange: difference(department.meanMonths, previousDelay),
       };
     });
@@ -222,8 +226,8 @@ function Dashboard({ data }) {
   const selected = departments.find(({ code }) => code === selection.code)
     ?? departments.find(({ code }) => code === '13')
     ?? departments[0];
-  const percentChange = comparing && selected.pendingChange !== null && selected.previousPending > 0
-    ? signedPercent.format(selected.pendingChange / selected.previousPending)
+  const percentChange = comparing && selected.pendingRate !== null
+    ? signedPercent.format(selected.pendingRate)
     : 'Non disponible';
   const regions = Map.groupBy(departments, ({ region }) => region);
   const regionNames = Array.from(regions.keys()).sort(nameOrder.compare);
@@ -290,15 +294,23 @@ function Dashboard({ data }) {
               ? <p>Stocks au 31 décembre de chaque année</p>
               : <p>Demandes au <time dateTime={snapshotDate}>{longDate.format(new Date(snapshotDate))}</time></p>}
             {canCompare && (
-              <button
-                type="button"
-                className="compare-toggle"
-                aria-pressed={comparing}
-                onClick={() => updateSelection(year, selected.code, !comparing)}
-              >
-                <Icon name="compare" />
-                Comparer 2024 et 2025
-              </button>
+              <div className="toolbar-buttons">
+                <button
+                  type="button"
+                  className="toolbar-button compare-toggle"
+                  aria-pressed={comparing}
+                  onClick={() => updateSelection(year, selected.code, !comparing)}
+                >
+                  <Icon name="compare" />
+                  Comparer 2024 et 2025
+                </button>
+                {comparing && (
+                  <button type="button" className="toolbar-button" onClick={() => exportComparison(departments)}>
+                    <Icon name="download" />
+                    Exporter en CSV
+                  </button>
+                )}
+              </div>
             )}
           </div>
         </div>

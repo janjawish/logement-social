@@ -100,7 +100,8 @@ h1 {
 
 .toolbar-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 25px; min-width: 0; }
 .toolbar-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 18px; }
-.compare-toggle {
+.toolbar-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.toolbar-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -114,8 +115,8 @@ h1 {
   font-weight: 580;
   cursor: pointer;
 }
-.compare-toggle .icon { width: 15px; height: 15px; }
-.compare-toggle:hover { border-color: var(--muted); }
+.toolbar-button .icon { width: 15px; height: 15px; }
+.toolbar-button:hover { border-color: var(--muted); }
 .compare-toggle[aria-pressed="true"] { border-color: var(--accent-line); color: var(--accent); background: var(--accent-panel); }
 .year-field select { width: 92px; }
 .territory-field { display: flex; align-items: center; min-width: 0; gap: 17px; }

@@ -4,6 +4,8 @@ Tableau de bord React et Vite des délais d’attribution et des demandes en att
 
 Le mode de comparaison calcule les écarts en soustrayant 2024 de 2025. Le pourcentage de variation du stock est rapporté au stock 2024. Un écart nécessite les deux valeurs et un pourcentage nécessite aussi un stock 2024 supérieur à zéro.
 
+Le bouton « Exporter en CSV » du mode comparaison télécharge les indicateurs des 101 départements au format UTF-8 avec séparateur point-virgule. Les valeurs manquantes sont indiquées par « Non disponible ».
+
 ```sh
 npm ci
 npm run dev
