@@ -171,6 +171,14 @@ select:hover { border-color: var(--muted); }
 }
 
 .unit { color: var(--muted); font-size: 0.97rem; font-weight: 480; letter-spacing: 0; }
+.metric dd.unavailable {
+  font-size: 1.05rem;
+  font-weight: 550;
+  line-height: 1.35;
+  letter-spacing: 0;
+  white-space: normal;
+}
+.metric dd.unavailable, .unavailable { color: var(--muted); }
 
 .analysis-grid { display: grid; grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr); gap: 16px; }
 .panel { min-width: 0; border: 1px solid var(--border); background: var(--panel); }
@@ -213,6 +221,7 @@ thead th:first-child { text-align: left; }
 
 tbody tr { border-top: 1px solid var(--border); }
 tbody td { font-size: 0.82rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+tbody td.unavailable { color: var(--muted); white-space: normal; }
 tbody th { padding: 0; text-align: left; font-weight: 560; }
 tbody tr:hover { background: var(--panel-raised); }
 tbody tr.is-selected { background: var(--accent-selection); }

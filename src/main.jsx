@@ -4,11 +4,12 @@ import '@fontsource-variable/inter';
 import './style.css';
 
 const count = new Intl.NumberFormat('fr-FR');
-const months = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const months = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 });
 const signedMonths = new Intl.NumberFormat('fr-FR', {
-  signDisplay: 'exceptZero', minimumFractionDigits: 1, maximumFractionDigits: 1,
+  signDisplay: 'exceptZero', maximumFractionDigits: 1,
 });
 const longDate = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long', timeZone: 'UTC' });
+const nameOrder = new Intl.Collator('fr-FR');
 
 function Icon({ name }) {
   const paths = {
@@ -46,18 +47,22 @@ function Metric({ label, value, unit, icon, accent }) {
   return (
     <div className={accent ? 'metric metric-accent' : 'metric'}>
       <dt>{label} <Icon name={icon} /></dt>
-      <dd>{value}{unit && <span className="unit">{unit}</span>}</dd>
+      <dd className={value === null ? 'unavailable' : undefined}>
+        {value ?? 'Non disponible'}{value !== null && unit && <span className="unit">{unit}</span>}
+      </dd>
     </div>
   );
 }
 
 function TerritoryTable({ departments, selected, onSelect }) {
-  const ranked = departments.toSorted((a, b) => b.meanMonths - a.meanMonths);
+  const ranked = departments.toSorted((a, b) => (
+    (b.meanMonths ?? -1) - (a.meanMonths ?? -1) || nameOrder.compare(a.name, b.name)
+  ));
 
   return (
     <section className="panel territories" aria-labelledby="territories-title">
       <div className="panel-heading">
-        <h2 id="territories-title">Départements couverts</h2>
+        <h2 id="territories-title">{selected.region}</h2>
         <span className="total-count" aria-label={`${departments.length} départements`}>{departments.length}</span>
       </div>
       <table aria-labelledby="territories-title">
@@ -79,8 +84,14 @@ function TerritoryTable({ departments, selected, onSelect }) {
                     <span>{department.name}</span>
                   </button>
                 </th>
-                <td>{count.format(department.pending)}</td>
-                <td>{months.format(department.meanMonths)} <span className="cell-unit">mois</span></td>
+                <td className={department.pending === null ? 'unavailable' : undefined}>
+                  {department.pending === null ? 'Non disponible' : count.format(department.pending)}
+                </td>
+                <td className={department.meanMonths === null ? 'unavailable' : undefined}>
+                  {department.meanMonths === null
+                    ? 'Non disponible'
+                    : <>{months.format(department.meanMonths)} <span className="cell-unit">mois</span></>}
+                </td>
               </tr>
             );
           })}
@@ -91,9 +102,9 @@ function TerritoryTable({ departments, selected, onSelect }) {
 }
 
 function Comparison({ selected, national, departments }) {
-  const maximum = Math.ceil(Math.max(national.meanMonths, ...departments.map((department) => department.meanMonths)) / 10) * 10;
+  const maximum = Math.ceil(Math.max(10, national.meanMonths, ...departments.map(({ meanMonths }) => meanMonths ?? 0)) / 10) * 10;
   const ticks = Array.from({ length: 5 }, (_, i) => i * maximum / 4);
-  const delta = selected.meanMonths - national.meanMonths;
+  const delta = selected.meanMonths === null ? null : selected.meanMonths - national.meanMonths;
 
   return (
     <section className="panel comparison" aria-labelledby="comparison-title">
@@ -108,11 +119,16 @@ function Comparison({ selected, national, departments }) {
           </div>
           <div className="chart-row local-row">
             <div className="chart-label">
-              <span>{selected.name}</span><strong>{months.format(selected.meanMonths)}</strong>
+              <span>{selected.name}</span>
+              {selected.meanMonths === null
+                ? <span className="unavailable">Non disponible</span>
+                : <strong>{months.format(selected.meanMonths)}</strong>}
             </div>
-            <div className="bar-track" aria-hidden="true">
-              <span className="bar" style={{ width: `${selected.meanMonths / maximum * 100}%` }} />
-            </div>
+            {selected.meanMonths !== null && (
+              <div className="bar-track" aria-hidden="true">
+                <span className="bar" style={{ width: `${selected.meanMonths / maximum * 100}%` }} />
+              </div>
+            )}
           </div>
           <div className="chart-row national-row">
             <div className="chart-label">
@@ -131,7 +147,9 @@ function Comparison({ selected, national, departments }) {
       </div>
       <div className="delta">
         <span>Écart avec la moyenne nationale</span>
-        <strong>{signedMonths.format(delta)} <span>mois</span></strong>
+        {delta === null
+          ? <span className="unavailable">Non calculable</span>
+          : <strong>{signedMonths.format(delta)} <span>mois</span></strong>}
       </div>
     </section>
   );
@@ -141,9 +159,8 @@ function Sources({ data }) {
   return (
     <footer className="shell footer">
       <div className="source-list">
-        <span>Sources SNE</span>
-        <a href={data.territories.url}>DREAL PACA <Icon name="arrow" /></a>
-        <a href={data.national.url}>ANCOLS <Icon name="arrow" /></a>
+        <span>Sources</span>
+        <a href={data.portal.url}>Portail officiel du SNE <Icon name="arrow" /></a>
         <a href={data.catalog.url}>data.gouv.fr <Icon name="arrow" /></a>
       </div>
       <span className="credit">Jan Jawish</span>
@@ -154,8 +171,10 @@ function Sources({ data }) {
 function Dashboard({ data }) {
   const initialCode = new URLSearchParams(location.search).get('departement');
   const [code, setCode] = useState(initialCode ?? '13');
-  const { departments, national, region, snapshotDate, territories, year } = data;
+  const { departments, national, snapshotDate, portal, year } = data;
   const selected = departments.find((department) => department.code === code) ?? departments.find((department) => department.code === '13') ?? departments[0];
+  const regions = Map.groupBy(departments, ({ region }) => region);
+  const regionNames = Array.from(regions.keys()).sort(nameOrder.compare);
 
   function selectDepartment(nextCode) {
     setCode(nextCode);
@@ -170,7 +189,7 @@ function Dashboard({ data }) {
       <main className="shell dashboard">
         <div className="page-heading">
           <h1>Délais d’attribution</h1>
-          <span className="coverage"><span className="status-dot" aria-hidden="true" /> {region}</span>
+          <span className="coverage"><span className="status-dot" aria-hidden="true" /> France · {count.format(departments.length)} départements</span>
         </div>
 
         <div className="toolbar">
@@ -178,8 +197,12 @@ function Dashboard({ data }) {
             <label htmlFor="department">Département</label>
             <div className="select-shell">
               <select id="department" value={selected.code} onChange={(event) => selectDepartment(event.target.value)}>
-                {departments.map(({ code: optionCode, name }) => (
-                  <option key={optionCode} value={optionCode}>{optionCode} · {name}</option>
+                {regionNames.map((region) => (
+                  <optgroup key={region} label={region}>
+                    {regions.get(region).map(({ code: optionCode, name }) => (
+                      <option key={optionCode} value={optionCode}>{optionCode} · {name}</option>
+                    ))}
+                  </optgroup>
                 ))}
               </select>
               <Icon name="chevron" />
@@ -190,19 +213,19 @@ function Dashboard({ data }) {
 
         <section aria-label={`Indicateurs pour ${selected.name}`} aria-live="polite">
           <dl className="metrics">
-            <Metric label="Délai moyen d’attribution" value={months.format(selected.meanMonths)} unit="mois" icon="clock" accent />
-            <Metric label="Demandes en attente" value={count.format(selected.pending)} icon="list" />
+            <Metric label="Délai moyen d’attribution" value={selected.meanMonths === null ? null : months.format(selected.meanMonths)} unit="mois" icon="clock" accent />
+            <Metric label="Demandes en attente" value={selected.pending === null ? null : count.format(selected.pending)} icon="list" />
             <Metric label="Moyenne nationale" value={months.format(national.meanMonths)} unit="mois" icon="flag" />
           </dl>
         </section>
 
         <div className="analysis-grid">
-          <TerritoryTable departments={departments} selected={selected} onSelect={selectDepartment} />
+          <TerritoryTable departments={regions.get(selected.region)} selected={selected} onSelect={selectDepartment} />
           <Comparison selected={selected} national={national} departments={departments} />
         </div>
         <div className="reading-note">
           <p>Moyennes publiques observées, sans valeur de prédiction individuelle.</p>
-          <p>Mise à jour DREAL le <time dateTime={territories.updatedAt}>{longDate.format(new Date(territories.updatedAt))}</time></p>
+          <p>Extraction SNE du <time dateTime={portal.extractedAt}>{longDate.format(new Date(portal.extractedAt))}</time></p>
         </div>
       </main>
       <Sources data={data} />

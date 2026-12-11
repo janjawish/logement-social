@@ -1,48 +1,80 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 
-const [csv, sourceFile] = await Promise.all([
-  readFile(new URL('../data/departements.csv', import.meta.url), 'utf8'),
+const [territoryFile, indicatorFile, sourceFile] = await Promise.all([
+  readFile(new URL('../data/territoires.csv', import.meta.url), 'utf8'),
+  readFile(new URL('../data/indicateurs-2025.csv', import.meta.url), 'utf8'),
   readFile(new URL('../data/sources.json', import.meta.url), 'utf8'),
 ]);
 
-const metadata = JSON.parse(sourceFile);
-const [header, ...lines] = csv.trim().split(/\r?\n/);
-const expectedHeader = 'code;departement;demandes_en_attente;attributions;delai_moyen_mois';
+function readRows(file, expectedHeader) {
+  const [header, ...lines] = file.trim().split(/\r?\n/);
+  if (header !== expectedHeader) throw new Error(`En-tête CSV attendu : ${expectedHeader}`);
 
-if (header !== expectedHeader || !lines.length) {
-  throw new Error('Données départementales absentes ou en-tête CSV invalide.');
+  return lines.map((line, index) => {
+    const cells = line.split(';');
+    if (cells.length !== expectedHeader.split(';').length) {
+      throw new Error(`Nombre de champs invalide à la ligne ${index + 2} : ${line}`);
+    }
+
+    return cells;
+  });
 }
 
-const codes = new Set();
-const departments = lines.map((line, index) => {
-  const columns = line.split(';');
-  const [code, name, pending, attributed, mean] = columns;
-  const validCode = /^(?:\d{2}|2[AB]|97[1-6])$/.test(code);
-  const validCounts = [pending, attributed].every((value) => /^\d+$/.test(value) && Number.isSafeInteger(Number(value)));
-  const validMean = /^\d+(?:\.\d+)?$/.test(mean) && Number.isFinite(Number(mean));
+function parseNumber(value, pattern, code) {
+  if (value === '') return null;
 
-  if (columns.length !== 5 || !validCode || codes.has(code) || !name.trim() || !validCounts || !validMean || Number(attributed) === 0) {
-    throw new Error(`Données invalides à la ligne ${index + 2} du CSV.`);
+  const number = Number(value);
+  if (!pattern.test(value) || !Number.isFinite(number)) {
+    throw new Error(`Valeur invalide pour le département ${code} : ${value}`);
   }
+  return number;
+}
 
-  codes.add(code);
-  return { code, name, pending: Number(pending), attributed: Number(attributed), meanMonths: Number(mean) };
-});
-
+const metadata = JSON.parse(sourceFile);
 const { national, year, snapshotDate } = metadata;
-if (!Number.isInteger(year) || snapshotDate !== `${year}-12-31` || !Number.isInteger(national?.meanDays) || national.meanDays <= 0) {
+if (!Number.isInteger(year) || snapshotDate !== `${year}-12-31` || !Number.isFinite(national?.meanMonths) || national.meanMonths < 0) {
   throw new Error('Millésime, date du stock ou délai national invalide.');
 }
 
-// Moyenne de la durée du mois dans le calendrier grégorien.
-const daysPerMonth = 365.2425 / 12;
-const dataset = {
-  ...metadata,
-  national: { ...national, meanMonths: national.meanDays / daysPerMonth },
-  departments,
-};
+const territories = new Map();
+for (const [code, name, region] of readRows(territoryFile, 'code;departement;region')) {
+  if (!/^(?:\d{2}|2[AB]|97[1-46])$/.test(code) || territories.has(code) || !name.trim() || !region.trim()) {
+    throw new Error(`Département invalide ou dupliqué : ${code}`);
+  }
+  territories.set(code, { code, name, region });
+}
 
+if (!territories.size) throw new Error('Référentiel départemental vide.');
+
+const indicators = new Map();
+const indicatorHeader = 'code;rapport_regional_sne;demandes_en_attente;attributions;delai_moyen_mois';
+for (const [code, reportRegion, pendingText, attributedText, meanText] of readRows(indicatorFile, indicatorHeader)) {
+  if (!territories.has(code) || indicators.has(code) || !reportRegion.trim()) {
+    throw new Error(`Indicateurs sans département, sans source ou dupliqués : ${code}`);
+  }
+
+  const pending = parseNumber(pendingText, /^\d+$/, code);
+  const attributed = parseNumber(attributedText, /^\d+$/, code);
+  const meanMonths = parseNumber(meanText, /^\d+(?:\.\d+)?$/, code);
+
+  if ((pending !== null && !Number.isSafeInteger(pending))
+    || (attributed !== null && !Number.isSafeInteger(attributed))
+    || (attributed === 0 && meanMonths !== null)) {
+    throw new Error(`Effectifs ou délai incohérents pour le département ${code}.`);
+  }
+
+  indicators.set(code, { reportRegion, pending, attributed, meanMonths });
+}
+
+const departments = Array.from(territories.values(), (territory) => ({
+  ...territory,
+  ...(indicators.get(territory.code) ?? { reportRegion: null, pending: null, attributed: null, meanMonths: null }),
+}));
+
+const dataset = { ...metadata, departments };
 const directory = new URL('../public/data/', import.meta.url);
 await mkdir(directory, { recursive: true });
 await writeFile(new URL('sne.json', directory), JSON.stringify(dataset) + '\n');
-console.log(`SNE ${year} : ${departments.length} départements, JSON statique généré.`);
+
+const complete = departments.filter(({ pending, meanMonths }) => pending !== null && meanMonths !== null).length;
+console.log(`SNE ${year} : ${complete}/${departments.length} départements avec les deux indicateurs. JSON statique généré.`);

@@ -1,21 +1,24 @@
 {
   "year": 2025,
   "snapshotDate": "2025-12-31",
-  "region": "Provence-Alpes-Côte d’Azur",
   "catalog": {
     "url": "https://www.data.gouv.fr/datasets/demande-de-logement-social",
     "updatedAt": "2024-05-25"
   },
-  "territories": {
-    "url": "https://www.paca.developpement-durable.gouv.fr/bilan-2025-des-demandes-et-attributions-de-a16454.html",
-    "workbook": "https://www.paca.developpement-durable.gouv.fr/IMG/ods/2026_02_20_donnees_infocentre_sne_2025_dreal_paca_-_vf.ods",
-    "updatedAt": "2026-10-19",
-    "extractedAt": "2026-02-20"
+  "portal": {
+    "url": "https://www.data.logement.gouv.fr/statistiques/index.action",
+    "extractedAt": "2026-03-27",
+    "publishedAt": "2026-04-09",
+    "stockReport": "Tab02-01_E",
+    "delayReport": "Tab04-01_C"
+  },
+  "geography": {
+    "url": "https://www.data.gouv.fr/datasets/decoupage-administratif-1",
+    "year": 2025
   },
   "national": {
-    "url": "https://www.ancols.fr/publications/statistiques-etudes/les-attributions-de-logements-sociaux1",
-    "publishedAt": "2026-06-02",
-    "meanDays": 599,
-    "scope": "France hors Mayotte"
+    "scope": "France",
+    "meanMonths": 19,
+    "attributed": 394138
   }
 }
