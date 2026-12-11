@@ -4,6 +4,11 @@
   --map-3: #64a7a5;
   --map-4: #95cec3;
   --map-5: #c7e9d8;
+  --map-change-down-2: #78c8e8;
+  --map-change-down-1: #448eae;
+  --map-change-flat: #4a5965;
+  --map-change-up-1: #a87450;
+  --map-change-up-2: #e8ad73;
   --map-missing: #827588;
   --map-boundary: #142328;
 }
@@ -122,6 +127,7 @@
 .map-legend li > span { width: 11px; height: 11px; flex: none; }
 
 @media (max-width: 610px) {
+  .department-map .axis-unit { white-space: normal; text-align: right; }
   .map-readout { margin-inline: 12px; }
   .map-diagram { display: block; position: relative; padding: 0 11px 70px; }
   .map-main { margin-inline: auto; }

@@ -2,6 +2,8 @@
 
 Tableau de bord React et Vite des délais d’attribution et des demandes en attente dans les 101 départements français pour 2024 et 2025.
 
+Le mode de comparaison calcule les écarts en soustrayant 2024 de 2025. Le pourcentage de variation du stock est rapporté au stock 2024. Un écart nécessite les deux valeurs et un pourcentage nécessite aussi un stock 2024 supérieur à zéro.
+
 ```sh
 npm ci
 npm run dev

@@ -99,6 +99,24 @@ h1 {
 }
 
 .toolbar-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 25px; min-width: 0; }
+.toolbar-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 18px; }
+.compare-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 42px;
+  padding: 6px 11px;
+  border: 1px solid var(--border-strong);
+  background: var(--panel-raised);
+  color: var(--text);
+  font-size: 0.78rem;
+  font-weight: 580;
+  cursor: pointer;
+}
+.compare-toggle .icon { width: 15px; height: 15px; }
+.compare-toggle:hover { border-color: var(--muted); }
+.compare-toggle[aria-pressed="true"] { border-color: var(--accent-line); color: var(--accent); background: var(--accent-panel); }
 .year-field select { width: 92px; }
 .territory-field { display: flex; align-items: center; min-width: 0; gap: 17px; }
 .territory-field label { color: var(--soft); font-size: 0.8rem; font-weight: 590; }
@@ -357,6 +375,8 @@ tbody button:focus-visible { outline-offset: -3px; }
   h1 { font-size: 1.92rem; }
   .toolbar { flex-direction: column; align-items: stretch; padding: 11px 12px; }
   .toolbar-controls { display: grid; grid-template-columns: minmax(0, 1fr) 83px; gap: 10px; }
+  .toolbar-controls-compare { grid-template-columns: minmax(0, 1fr); }
+  .toolbar-actions { align-items: flex-start; flex-direction: column; }
   .territory-field { flex-direction: column; align-items: stretch; gap: 5px; }
   select, .year-field select { width: 100%; }
   .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
@@ -371,6 +391,7 @@ tbody button:focus-visible { outline-offset: -3px; }
   .delta { margin-inline: 12px; }
   table th, table td { padding-inline: 8px; }
   thead th:first-child { padding-left: 10px; }
+  .territories-compare thead th { white-space: normal; }
   tbody button { padding-left: 10px; gap: 6px; font-size: 0.76rem; }
   .department-code { min-width: 22px; }
   tbody td { font-size: 0.76rem; }
